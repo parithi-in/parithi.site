@@ -1,10 +1,11 @@
 
-// ==================================
-// PARITHII PORTFOLIO JAVASCRIPT
-// ==================================
+// ==========================================
+// PARITHII PORTFOLIO
+// PROFESSIONAL BLACK + RED JAVASCRIPT
+// ==========================================
 
 
-// 1. PAGE LOAD ANIMATION
+// 1. PAGE LOAD
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -13,13 +14,13 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// 2. SMOOTH SCROLL NAVIGATION
+// 2. SMOOTH SCROLL
 
-const navLinks = document.querySelectorAll('nav a');
+const navLinks = document.querySelectorAll("nav a");
 
-navLinks.forEach(function(link) {
+navLinks.forEach(function (link) {
 
-    link.addEventListener("click", function(event) {
+    link.addEventListener("click", function (event) {
 
         const targetId = link.getAttribute("href");
 
@@ -28,12 +29,16 @@ navLinks.forEach(function(link) {
             const target = document.querySelector(targetId);
 
             if (target) {
+
                 event.preventDefault();
 
                 target.scrollIntoView({
-                    behavior: "smooth"
+                    behavior: "smooth",
+                    block: "start"
                 });
+
             }
+
         }
 
     });
@@ -41,40 +46,88 @@ navLinks.forEach(function(link) {
 });
 
 
-// 3. SCROLL REVEAL ANIMATION
+// 3. TYPING ANIMATION
+
+const typingText = document.querySelector(".typing-text");
+
+if (typingText) {
+
+    const originalText = typingText.textContent.trim();
+
+    typingText.textContent = "";
+
+    let index = 0;
+
+    function typeEffect() {
+
+        if (index < originalText.length) {
+
+            typingText.textContent += originalText.charAt(index);
+
+            index++;
+
+            setTimeout(typeEffect, 65);
+
+        }
+
+    }
+
+    typeEffect();
+
+}
+
+
+// 4. SCROLL REVEAL ANIMATION
 
 const revealElements = document.querySelectorAll(
-    "section h2, .education-card, .skill-card, .project-card, .journey-item, .service-card"
+    "section h2, section > h3, section > p, " +
+    ".education-card, .skill-card, .project-card, " +
+    ".journey-content, .service-card, .about-details"
 );
 
-const revealObserver = new IntersectionObserver(function(entries) {
+if ("IntersectionObserver" in window) {
 
-    entries.forEach(function(entry) {
+    const revealObserver = new IntersectionObserver(
+        function (entries, observer) {
 
-        if (entry.isIntersecting) {
+            entries.forEach(function (entry) {
 
-            entry.target.classList.add("show");
+                if (entry.isIntersecting) {
 
-            revealObserver.unobserve(entry.target);
+                    entry.target.classList.add("show");
 
+                    observer.unobserve(entry.target);
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.15
         }
+    );
+
+    revealElements.forEach(function (element) {
+
+        element.classList.add("reveal");
+
+        revealObserver.observe(element);
 
     });
 
-}, {
-    threshold: 0.15
-});
+} else {
 
-revealElements.forEach(function(element) {
+    revealElements.forEach(function (element) {
 
-    element.classList.add("reveal");
+        element.classList.add("show");
 
-    revealObserver.observe(element);
+    });
 
-});
+}
 
 
-// 4. HANGING ROPE CONTACT ANIMATION
+// 5. HANGING ROPE ANIMATION
 
 const ropeButton = document.getElementById("ropeButton");
 
@@ -83,58 +136,72 @@ const contactPanel = document.getElementById("contactPanel");
 const closePanel = document.getElementById("closePanel");
 
 
-if (ropeButton && contactPanel && closePanel) {
+function openContactPanel() {
 
-    ropeButton.addEventListener("click", function() {
-
-        ropeButton.classList.add("pulled");
+    if (contactPanel && ropeButton) {
 
         contactPanel.classList.add("active");
 
-    });
+        ropeButton.classList.add("pulled");
+
+    }
+
+}
 
 
-    closePanel.addEventListener("click", function() {
+function closeContactPanel() {
+
+    if (contactPanel && ropeButton) {
 
         contactPanel.classList.remove("active");
 
         ropeButton.classList.remove("pulled");
 
-    });
+    }
 
 }
 
 
-// 5. ESCAPE KEY TO CLOSE CONTACT PANEL
+if (ropeButton) {
 
-document.addEventListener("keydown", function(event) {
+    ropeButton.addEventListener("click", openContactPanel);
 
-    if (event.key === "Escape" && contactPanel) {
+}
 
-        contactPanel.classList.remove("active");
 
-        if (ropeButton) {
-            ropeButton.classList.remove("pulled");
-        }
+if (closePanel) {
+
+    closePanel.addEventListener("click", closeContactPanel);
+
+}
+
+
+// 6. ESCAPE KEY TO CLOSE PANEL
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.key === "Escape") {
+
+        closeContactPanel();
 
     }
 
 });
 
 
-// 6. SKILL CARD HOVER EFFECT
+// 7. SKILL CARD ANIMATION
 
 const skillCards = document.querySelectorAll(".skill-card");
 
-skillCards.forEach(function(card) {
+skillCards.forEach(function (card) {
 
-    card.addEventListener("mouseenter", function() {
+    card.addEventListener("mouseenter", function () {
 
-        card.style.transform = "translateY(-8px) scale(1.04)";
+        card.style.transform = "translateY(-10px) scale(1.04)";
 
     });
 
-    card.addEventListener("mouseleave", function() {
+    card.addEventListener("mouseleave", function () {
 
         card.style.transform = "";
 
@@ -143,7 +210,53 @@ skillCards.forEach(function(card) {
 });
 
 
-// 7. CURRENT YEAR IN FOOTER
+// 8. ACTIVE NAVIGATION
+
+const sections = document.querySelectorAll("main section[id]");
+
+const sectionObserver = new IntersectionObserver(
+
+    function (entries) {
+
+        entries.forEach(function (entry) {
+
+            if (entry.isIntersecting) {
+
+                navLinks.forEach(function (link) {
+
+                    link.classList.remove("active");
+
+                    if (
+                        link.getAttribute("href") ===
+                        "#" + entry.target.id
+                    ) {
+
+                        link.classList.add("active");
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    },
+
+    {
+        threshold: 0.4
+    }
+
+);
+
+sections.forEach(function (section) {
+
+    sectionObserver.observe(section);
+
+});
+
+
+// 9. CURRENT YEAR
 
 const yearElement = document.getElementById("currentYear");
 
@@ -152,13 +265,15 @@ if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
 
 }
-// CONTACT FORM SUBMISSION
+
+
+// 10. CONTACT FORM VALIDATION
 
 const contactForm = document.querySelector("#contact form");
 
 if (contactForm) {
 
-    contactForm.addEventListener("submit", function(event) {
+    contactForm.addEventListener("submit", function (event) {
 
         const name = contactForm.querySelector(
             'input[name="name"]'
@@ -172,31 +287,51 @@ if (contactForm) {
             'textarea[name="message"]'
         );
 
-        // Check empty fields
         if (
             !name.value.trim() ||
             !email.value.trim() ||
             !message.value.trim()
         ) {
+
             event.preventDefault();
 
             alert("Please fill all the fields!");
 
             return;
+
         }
 
-        // Check email format
         if (!email.checkValidity()) {
+
             event.preventDefault();
 
             alert("Please enter a valid email address!");
 
             return;
+
         }
 
-        // Allow FormSubmit to send the message
         alert("Your message is being submitted!");
 
     });
 
 }
+
+
+// 11. CLOSE PANEL WHEN CONTACT LINK IS CLICKED
+
+const panelContactLink = contactPanel
+    ? contactPanel.querySelector('a[href="#contact"]')
+    : null;
+
+if (panelContactLink) {
+
+    panelContactLink.addEventListener("click", function () {
+
+        closeContactPanel();
+
+    });
+
+}
+
+
